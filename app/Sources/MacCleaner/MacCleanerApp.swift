@@ -8,6 +8,7 @@ extension Notification.Name {
 enum Seccion: String, CaseIterable, Identifiable {
     case escaneo = "Escaneo rápido"
     case grandes = "Archivos grandes"
+    case disco = "¿Dónde está mi disco?"
     case memoria = "Memoria"
     case cuarentena = "Cuarentena"
 
@@ -17,6 +18,7 @@ enum Seccion: String, CaseIterable, Identifiable {
         switch self {
         case .escaneo: return "sparkles"
         case .grandes: return "doc.viewfinder"
+        case .disco: return "chart.bar.doc.horizontal"
         case .memoria: return "memorychip"
         case .cuarentena: return "shippingbox"
         }
@@ -101,6 +103,7 @@ struct Raiz: View {
         switch seccion ?? .escaneo {
         case .escaneo: EscaneoRapidoView()
         case .grandes: ArchivosGrandesView()
+        case .disco: DondeEstaMiDiscoView()
         case .memoria: MemoriaView()
         case .cuarentena: CuarentenaView()
         }

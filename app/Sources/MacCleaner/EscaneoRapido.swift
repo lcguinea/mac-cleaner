@@ -60,6 +60,7 @@ struct EscaneoRapidoView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     cabecera
                     if let d = m.escaneo?.disco { tarjetaDisco(d) }
+                    if let e = m.escaneo, let d = e.disco, d.usado > 0 { cobertura(e, d) }
                     if m.escaneando { progreso }
                     if let e = m.error { aviso(e) }
                     if let e = m.escaneo { resumen(e); categorias(e) } else if !m.escaneando { vacio }
@@ -113,6 +114,26 @@ struct EscaneoRapidoView: View {
         } label: {
             Label("Disco de arranque", systemImage: "internaldrive")
         }
+    }
+
+    /// Lo que este escaneo NO mira, dicho en voz alta (03-12-2026): antes la app callaba que se saltaba AEON, Claude,
+    /// la Biblioteca y Google Drive, y el disco llegó al 98 % con un escaneo que solo veía 1 GB.
+    private func cobertura(_ e: Escaneo, _ d: Escaneo.Disco) -> some View {
+        let pct = Double(e.totalFisico) / Double(d.usado) * 100
+        return Label {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Este escaneo solo cubre \(Formato.bytes(e.totalFisico)) de los \(Formato.bytes(d.usado)) ocupados (\(pct < 1 ? "menos del 1" : String(Int(pct.rounded()))) %).")
+                    .fontWeight(.medium)
+                Text("Mira cachés, registros y temporales. Proyectos, vídeos, backups, AEON, Claude y Google Drive no entran: para ver dónde está el resto, abre «¿Dónde está mi disco?».")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+        } icon: {
+            Image(systemName: "eye.trianglebadge.exclamationmark")
+        }
+        .foregroundStyle(pct < 50 ? Color.orange : Color.primary)
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background((pct < 50 ? Color.orange : Color.secondary).opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
     }
 
     private var progreso: some View {
